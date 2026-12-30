@@ -1,0 +1,29 @@
+name: Build Monster Hunter PSP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@v4
+
+      - name: Compilar jogo para PSP
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/source" \
+            -w /source \
+            --entrypoint /bin/sh \
+            pspdev/pspdev:latest \
+            -c "make"
+
+      - name: Guardar EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Monster-Hunter-PSP
+          path: EBOOT.PBP
