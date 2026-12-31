@@ -20,17 +20,19 @@ typedef struct {
 } Vertex;
 
 static Vertex ground[] = {
-    {0xFF285A25, -12.0f, 0.0f, -12.0f},
-    {0xFF477B32,  12.0f, 0.0f, -12.0f},
-    {0xFF356B29, -12.0f, 0.0f,  12.0f},
+    {GU_RGBA(45, 110, 35, 255), -12.0f, 0.0f, -12.0f},
+    {GU_RGBA(75, 145, 45, 255),  12.0f, 0.0f, -12.0f},
+    {GU_RGBA(55, 125, 35, 255), -12.0f, 0.0f,  12.0f},
 
-    {0xFF477B32,  12.0f, 0.0f, -12.0f},
-    {0xFF527F35,  12.0f, 0.0f,  12.0f},
-    {0xFF356B29, -12.0f, 0.0f,  12.0f}
+    {GU_RGBA(75, 145, 45, 255),  12.0f, 0.0f, -12.0f},
+    {GU_RGBA(65, 135, 40, 255),  12.0f, 0.0f,  12.0f},
+    {GU_RGBA(55, 125, 35, 255), -12.0f, 0.0f,  12.0f}
 };
 
 int main(int argc, char *argv[])
 {
+    sceKernelDcacheWritebackAll();
+
     sceGuInit();
 
     sceGuStart(GU_DIRECT, displayList);
@@ -51,6 +53,8 @@ int main(int argc, char *argv[])
 
     sceGuEnable(GU_SCISSOR_TEST);
     sceGuEnable(GU_DEPTH_TEST);
+    sceGuDepthFunc(GU_GEQUAL);
+
     sceGuDisable(GU_CULL_FACE);
 
     sceGuFinish();
@@ -62,16 +66,23 @@ int main(int argc, char *argv[])
     {
         sceGuStart(GU_DIRECT, displayList);
 
-        sceGuClearColor(0xFF7899B5);
+        sceGuClearColor(GU_RGBA(120, 165, 210, 255));
         sceGuClearDepth(0);
-        sceGuClear(GU_COLOR_BUFFER_BIT |
-                   GU_DEPTH_BUFFER_BIT);
+
+        sceGuClear(
+            GU_COLOR_BUFFER_BIT |
+            GU_DEPTH_BUFFER_BIT
+        );
 
         sceGumMatrixMode(GU_PROJECTION);
         sceGumLoadIdentity();
-        sceGumPerspective(55.0f,
-                          16.0f / 9.0f,
-                          0.5f, 100.0f);
+
+        sceGumPerspective(
+            55.0f,
+            16.0f / 9.0f,
+            0.5f,
+            100.0f
+        );
 
         sceGumMatrixMode(GU_VIEW);
         sceGumLoadIdentity();
@@ -90,7 +101,9 @@ int main(int argc, char *argv[])
             GU_COLOR_8888 |
             GU_VERTEX_32BITF |
             GU_TRANSFORM_3D,
-            6, NULL, ground
+            6,
+            NULL,
+            ground
         );
 
         sceGuFinish();
