@@ -2,14 +2,13 @@
 #include <pspkernel.h>
 #include <pspdisplay.h>
 #include <pspgu.h>
-#include <pspgum.h>
 
 PSP_MODULE_INFO("Monster Hunter PSP", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
 
-#define SCREEN_WIDTH 480
-#define SCREEN_HEIGHT 272
-#define BUFFER_WIDTH 512
+#define WIDTH 480
+#define HEIGHT 272
+#define STRIDE 512
 
 static unsigned int __attribute__((aligned(16)))
 displayList[262144];
@@ -19,91 +18,55 @@ typedef struct {
     float x, y, z;
 } Vertex;
 
-static Vertex ground[] = {
-    {GU_RGBA(45, 110, 35, 255), -12.0f, 0.0f, -12.0f},
-    {GU_RGBA(75, 145, 45, 255),  12.0f, 0.0f, -12.0f},
-    {GU_RGBA(55, 125, 35, 255), -12.0f, 0.0f,  12.0f},
-
-    {GU_RGBA(75, 145, 45, 255),  12.0f, 0.0f, -12.0f},
-    {GU_RGBA(65, 135, 40, 255),  12.0f, 0.0f,  12.0f},
-    {GU_RGBA(55, 125, 35, 255), -12.0f, 0.0f,  12.0f}
-};
-
-int main(int argc, char *argv[])
+int main(void)
 {
-    sceKernelDcacheWritebackAll();
-
     sceGuInit();
 
     sceGuStart(GU_DIRECT, displayList);
 
-    sceGuDrawBuffer(GU_PSM_8888, (void*)0, BUFFER_WIDTH);
-    sceGuDispBuffer(SCREEN_WIDTH, SCREEN_HEIGHT,
-                    (void*)0x88000, BUFFER_WIDTH);
-    sceGuDepthBuffer((void*)0x110000, BUFFER_WIDTH);
-
-    sceGuOffset(2048 - SCREEN_WIDTH / 2,
-                2048 - SCREEN_HEIGHT / 2);
-
-    sceGuViewport(2048, 2048,
-                  SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    sceGuDepthRange(65535, 0);
-    sceGuScissor(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    sceGuDrawBuffer(GU_PSM_8888, (void*)0, STRIDE);
+    sceGuDispBuffer(WIDTH, HEIGHT, (void*)0x88000, STRIDE);
+    sceGuOffset(2048 - WIDTH / 2, 2048 - HEIGHT / 2);
+    sceGuViewport(2048, 2048, WIDTH, HEIGHT);
+    sceGuScissor(0, 0, WIDTH, HEIGHT);
 
     sceGuEnable(GU_SCISSOR_TEST);
-    sceGuEnable(GU_DEPTH_TEST);
-    sceGuDepthFunc(GU_GEQUAL);
-
-    sceGuDisable(GU_CULL_FACE);
+    sceGuDisable(GU_DEPTH_TEST);
+    sceGuDisable(GU_TEXTURE_2D);
 
     sceGuFinish();
     sceGuSync(0, 0);
-
     sceGuDisplay(GU_TRUE);
 
     while (1)
     {
         sceGuStart(GU_DIRECT, displayList);
 
-        sceGuClearColor(GU_RGBA(120, 165, 210, 255));
-        sceGuClearDepth(0);
+        sceGuClearColor(0xFFCCAA66);
+        sceGuClear(GU_COLOR_BUFFER_BIT);
 
-        sceGuClear(
-            GU_COLOR_BUFFER_BIT |
-            GU_DEPTH_BUFFER_BIT
+        Vertex *v = (Vertex*)sceGuGetMemory(
+            2 * sizeof(Vertex)
         );
 
-        sceGumMatrixMode(GU_PROJECTION);
-        sceGumLoadIdentity();
+        v[0].color = 0xFF00FF00;
+        v[0].x = 140;
+        v[0].y = 80;
+        v[0].z = 0;
 
-        sceGumPerspective(
-            55.0f,
-            16.0f / 9.0f,
-            0.5f,
-            100.0f
-        );
-
-        sceGumMatrixMode(GU_VIEW);
-        sceGumLoadIdentity();
-
-        ScePspFVector3 camera = {0.0f, 7.0f, 13.0f};
-        ScePspFVector3 target = {0.0f, 0.0f, 0.0f};
-        ScePspFVector3 up = {0.0f, 1.0f, 0.0f};
-
-        sceGumLookAt(&camera, &target, &up);
-
-        sceGumMatrixMode(GU_MODEL);
-        sceGumLoadIdentity();
+        v[1].color = 0xFF00FF00;
+        v[1].x = 340;
+        v[1].y = 200;
+        v[1].z = 0;
 
         sceGuDrawArray(
-            GU_TRIANGLES,
+            GU_SPRITES,
             GU_COLOR_8888 |
             GU_VERTEX_32BITF |
-            GU_TRANSFORM_3D,
-            6,
+            GU_TRANSFORM_2D,
+            2,
             NULL,
-            ground
+            v
         );
 
         sceGuFinish();
@@ -112,8 +75,6 @@ int main(int argc, char *argv[])
         sceDisplayWaitVblankStart();
         sceGuSwapBuffers();
     }
-
-    sceGuTerm();
 
     return 0;
 }
