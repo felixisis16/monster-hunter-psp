@@ -6,7 +6,7 @@ CFLAGS = -O2 -G0 -Wall
 CXXFLAGS = $(CFLAGS)
 ASFLAGS = $(CFLAGS)
 
-LIBS = -lpspdebug -lpspdisplay -lpspkernel
+LIBS = -lpspgum -lpspgu -lpspge -lpspdebug -lpspdisplay -lpspkernel -lm
 
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = Monster Hunter PSP
